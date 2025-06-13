@@ -5,15 +5,78 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { XMarkIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 const galleryImages = [
-  { id: 1, src: '/api/placeholder/800/600', alt: 'Ocean view suite', category: 'rooms' },
-  { id: 2, src: '/api/placeholder/800/600', alt: 'Infinity pool', category: 'amenities' },
-  { id: 3, src: '/api/placeholder/800/600', alt: 'Beach dining', category: 'dining' },
-  { id: 4, src: '/api/placeholder/800/600', alt: 'Spa treatment', category: 'spa' },
-  { id: 5, src: '/api/placeholder/800/600', alt: 'Sunset view', category: 'views' },
-  { id: 6, src: '/api/placeholder/800/600', alt: 'Water sports', category: 'activities' },
-  { id: 7, src: '/api/placeholder/800/600', alt: 'Beachfront villa', category: 'rooms' },
-  { id: 8, src: '/api/placeholder/800/600', alt: 'Fine dining', category: 'dining' },
-  { id: 9, src: '/api/placeholder/800/600', alt: 'Beach volleyball', category: 'activities' }
+  { 
+    id: 1, 
+    src: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Luxury ocean view suite with private balcony', 
+    category: 'rooms' 
+  },
+  { 
+    id: 2, 
+    src: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Stunning infinity pool overlooking the ocean', 
+    category: 'amenities' 
+  },
+  { 
+    id: 3, 
+    src: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Elegant beachside dining experience', 
+    category: 'dining' 
+  },
+  { 
+    id: 4, 
+    src: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Relaxing spa treatment room', 
+    category: 'spa' 
+  },
+  { 
+    id: 5, 
+    src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Breathtaking sunset over the ocean', 
+    category: 'views' 
+  },
+  { 
+    id: 6, 
+    src: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Water sports and beach activities', 
+    category: 'activities' 
+  },
+  { 
+    id: 7, 
+    src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Luxurious beachfront villa', 
+    category: 'rooms' 
+  },
+  { 
+    id: 8, 
+    src: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Gourmet fine dining restaurant', 
+    category: 'dining' 
+  },
+  { 
+    id: 9, 
+    src: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Beach volleyball and recreation', 
+    category: 'activities' 
+  },
+  { 
+    id: 10, 
+    src: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Luxury hotel lobby and reception', 
+    category: 'amenities' 
+  },
+  { 
+    id: 11, 
+    src: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Beautiful tropical landscape', 
+    category: 'views' 
+  },
+  { 
+    id: 12, 
+    src: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&h=600&fit=crop&crop=center', 
+    alt: 'Wellness and yoga pavilion', 
+    category: 'spa' 
+  }
 ];
 
 const categories = [
@@ -29,6 +92,7 @@ const categories = [
 export default function GallerySection() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
+  const [imageLoading, setImageLoading] = useState<Record<number, boolean>>({});
 
   const filteredImages = selectedCategory === 'all' 
     ? galleryImages 
@@ -48,6 +112,14 @@ export default function GallerySection() {
       const prevIndex = currentIndex === 0 ? filteredImages.length - 1 : currentIndex - 1;
       setSelectedImage(filteredImages[prevIndex].id);
     }
+  };
+
+  const handleImageLoad = (imageId: number) => {
+    setImageLoading(prev => ({ ...prev, [imageId]: false }));
+  };
+
+  const handleImageLoadStart = (imageId: number) => {
+    setImageLoading(prev => ({ ...prev, [imageId]: true }));
   };
 
   return (
@@ -105,10 +177,32 @@ export default function GallerySection() {
                 onClick={() => setSelectedImage(image.id)}
               >
                 <div className="relative h-64 bg-gray-200 rounded-2xl overflow-hidden">
+                  {/* Loading placeholder */}
+                  {imageLoading[image.id] && (
+                    <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
+                      <div className="text-gray-400">Loading...</div>
+                    </div>
+                  )}
+                  
+                  {/* Actual image */}
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    onLoadStart={() => handleImageLoadStart(image.id)}
+                    onLoad={() => handleImageLoad(image.id)}
+                    onError={() => handleImageLoad(image.id)}
+                  />
+                  
+                  {/* Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  
+                  {/* Image title */}
                   <div className="absolute bottom-4 left-4 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <p className="font-semibold">{image.alt}</p>
                   </div>
+                  
+                  {/* Zoom icon */}
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                     <div className="bg-white/20 backdrop-blur-sm rounded-full p-3">
                       <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,6 +227,7 @@ export default function GallerySection() {
               onClick={() => setSelectedImage(null)}
             >
               <div className="relative max-w-4xl max-h-[90vh]">
+                {/* Close button */}
                 <button
                   onClick={() => setSelectedImage(null)}
                   className="absolute top-4 right-4 text-white hover:bg-white/20 rounded-full p-2 z-10"
@@ -140,6 +235,7 @@ export default function GallerySection() {
                   <XMarkIcon className="h-6 w-6" />
                 </button>
                 
+                {/* Previous button */}
                 <button
                   onClick={(e) => { e.stopPropagation(); prevImage(); }}
                   className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white hover:bg-white/20 rounded-full p-2 z-10"
@@ -147,6 +243,7 @@ export default function GallerySection() {
                   <ChevronLeftIcon className="h-6 w-6" />
                 </button>
                 
+                {/* Next button */}
                 <button
                   onClick={(e) => { e.stopPropagation(); nextImage(); }}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 text-white hover:bg-white/20 rounded-full p-2 z-10"
@@ -154,15 +251,28 @@ export default function GallerySection() {
                   <ChevronRightIcon className="h-6 w-6" />
                 </button>
 
+                {/* Large image */}
                 <motion.div
                   initial={{ scale: 0.8 }}
                   animate={{ scale: 1 }}
-                  className="bg-gray-300 rounded-lg overflow-hidden"
-                  style={{ width: '800px', height: '600px' }}
+                  className="rounded-lg overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Image placeholder */}
+                  {galleryImages.find(img => img.id === selectedImage) && (
+                    <img
+                      src={galleryImages.find(img => img.id === selectedImage)?.src}
+                      alt={galleryImages.find(img => img.id === selectedImage)?.alt}
+                      className="max-w-full max-h-[80vh] object-contain"
+                    />
+                  )}
                 </motion.div>
+                
+                {/* Image caption */}
+                <div className="absolute bottom-4 left-4 right-4 text-center">
+                  <p className="text-white text-lg font-semibold bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2">
+                    {galleryImages.find(img => img.id === selectedImage)?.alt}
+                  </p>
+                </div>
               </div>
             </motion.div>
           )}

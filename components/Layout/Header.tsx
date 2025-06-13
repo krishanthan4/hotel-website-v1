@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import { MapPinIcon, PhoneIcon } from '@heroicons/react/24/solid';
 
@@ -9,13 +10,11 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navigation = [
-    { name: 'Home', href: '#home' },
-    { name: 'Rooms', href: '#rooms' },
-    { name: 'Amenities', href: '#amenities' },
-    { name: 'Dining', href: '#dining' },
-    { name: 'Activities', href: '#activities' },
-    { name: 'Gallery', href: '#gallery' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'Home', href: '/' },
+    { name: 'Rooms', href: '/rooms' },
+    { name: 'Amenities', href: '/amenities' },
+    { name: 'Packages', href: '/packages' },
+    { name: 'Contact', href: '/contact' }
   ];
 
   return (
@@ -28,10 +27,12 @@ export default function Header() {
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center"
           >
-            <div className="text-2xl font-bold text-white">
-              Azure<span className="text-blue-300">Bay</span>
-            </div>
-            <div className="ml-2 text-sm text-blue-200">Resort</div>
+            <Link href="/" className="flex items-center">
+              <div className="text-2xl font-bold text-white">
+                Azure<span className="text-blue-300">Bay</span>
+              </div>
+              <div className="ml-2 text-sm text-blue-200">Resort</div>
+            </Link>
           </motion.div>
 
           {/* Contact Info */}
@@ -49,24 +50,26 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             {navigation.map((item) => (
-              <a
+              <Link
                 key={item.name}
                 href={item.href}
                 className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
           </nav>
 
           {/* Book Now Button */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-semibold transition-colors duration-200"
-          >
-            Book Now
-          </motion.button>
+          <Link href="/rooms">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-semibold transition-colors duration-200"
+            >
+              Book Now
+            </motion.button>
+          </Link>
 
           {/* Mobile menu button */}
           <button
@@ -90,18 +93,20 @@ export default function Header() {
           >
             <nav className="flex flex-col space-y-4">
               {navigation.map((item) => (
-                <a
+                <Link
                   key={item.name}
                   href={item.href}
                   className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {item.name}
-                </a>
+                </Link>
               ))}
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-semibold transition-colors duration-200 mt-4">
-                Book Now
-              </button>
+              <Link href="/rooms">
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-semibold transition-colors duration-200 mt-4 w-full">
+                  Book Now
+                </button>
+              </Link>
             </nav>
           </motion.div>
         )}
