@@ -1,10 +1,27 @@
 'use client';
 
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
+import { toast } from 'sonner';
 import BookingForm from '../Booking/BookingForm';
+import VirtualTourModal from '../VirtualTour/VirtualTourModal';
 
 export default function HeroSection() {
+  const [showVirtualTour, setShowVirtualTour] = useState(false);
+  const router = useRouter();
+
+  const handleExploreRooms = () => {
+    toast.success('Redirecting to our luxury accommodations...');
+    router.push('/rooms');
+  };
+
+  const handleVirtualTour = () => {
+    toast.info('Starting virtual tour experience...');
+    setShowVirtualTour(true);
+  };
+
   return (
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background Video/Image */}
@@ -56,6 +73,7 @@ export default function HeroSection() {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
             <motion.button
+              onClick={handleExploreRooms}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full font-semibold text-lg transition-colors duration-200"
@@ -63,6 +81,7 @@ export default function HeroSection() {
               Explore Rooms
             </motion.button>
             <motion.button
+              onClick={handleVirtualTour}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="border-2 border-white text-white hover:bg-white hover:text-blue-900 px-8 py-4 rounded-full font-semibold text-lg transition-all duration-200"
@@ -132,6 +151,12 @@ export default function HeroSection() {
           }
         }
       `}</style>
+
+      {/* Virtual Tour Modal */}
+      <VirtualTourModal 
+        isOpen={showVirtualTour}
+        onClose={() => setShowVirtualTour(false)}
+      />
     </section>
   );
 }

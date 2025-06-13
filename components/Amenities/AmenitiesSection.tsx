@@ -1,6 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { 
   SwatchIcon, 
   GlobeAltIcon, 
@@ -9,6 +11,7 @@ import {
   MusicalNoteIcon,
   SunIcon
 } from '@heroicons/react/24/outline';
+import AmenityDetailsModal from '../AmenityDetailsModal';
 
 const amenities = [
   {
@@ -56,6 +59,15 @@ const amenities = [
 ];
 
 export default function AmenitiesSection() {
+  const [selectedAmenity, setSelectedAmenity] = useState<any>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+
+  const handleLearnMore = (amenity: any) => {
+    setSelectedAmenity(amenity);
+    setShowDetailsModal(true);
+    toast.info(`Learning more about ${amenity.title}`);
+  };
+
   return (
     <section id="amenities" className="py-20 bg-gradient-to-b from-blue-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -109,6 +121,7 @@ export default function AmenitiesSection() {
                   </div>
 
                   <motion.button
+                    onClick={() => handleLearnMore(amenity)}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-colors duration-200"
@@ -121,6 +134,13 @@ export default function AmenitiesSection() {
           ))}
         </div>
       </div>
+
+      {/* Amenity Details Modal */}
+      <AmenityDetailsModal 
+        isOpen={showDetailsModal}
+        onClose={() => setShowDetailsModal(false)}
+        amenity={selectedAmenity}
+      />
     </section>
   );
 }
