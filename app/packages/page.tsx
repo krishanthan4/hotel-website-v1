@@ -1,11 +1,14 @@
 'use client';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import Link from 'next/link';
 import { useState } from 'react';
 import { Heart, Users, Sparkles, Star, Check } from 'lucide-react';
+import Navigation from '../../components/Navigation';
+import TestimonialsSection from '../../components/Testimonials/TestimonialsSection';
+import BookingModal from '../../components/BookingModal';
 
 export default function Packages() {
   const [selectedPackage, setSelectedPackage] = useState(1);
+  const [showBookingModal, setShowBookingModal] = useState(false);
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 300], [0, 100]);
 
@@ -63,38 +66,17 @@ export default function Packages() {
     }
   ];
 
+  const handleBookPackage = (pkg: any) => {
+    setSelectedPackage(pkg.id);
+    setShowBookingModal(true);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-black text-white pt-20">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-black/20 backdrop-blur-lg border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <Link href="/">
-              <motion.h1 
-                className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-              >
-                Azure Shores
-              </motion.h1>
-            </Link>
-            <div className="hidden md:flex space-x-8">
-              {['Home', 'Rooms', 'Packages', 'Amenities', 'Contact'].map((item) => (
-                <Link key={item} href={item === 'Home' ? '/' : `/${item.toLowerCase()}`}>
-                  <motion.span 
-                    className={`hover:text-cyan-400 transition-colors cursor-pointer ${item === 'Packages' ? 'text-cyan-400' : ''}`}
-                    whileHover={{ scale: 1.1 }}
-                  >
-                    {item}
-                  </motion.span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-black text-white">
+      <Navigation />
 
       {/* Hero Section */}
-      <section className="py-20 px-6">
+      <section className="pt-20 pb-10 px-6">
         <div className="max-w-7xl mx-auto">
           <motion.div
             className="text-center mb-16"
@@ -106,12 +88,12 @@ export default function Packages() {
               Exclusive Packages
             </h1>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Carefully curated experiences designed to create unforgettable memories during your stay at Azure Shores
+              Carefully curated experiences designed to create unforgettable memories during your stay at Azure Bay Resort
             </p>
           </motion.div>
 
           {/* Packages Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
             {packages.map((pkg, index) => {
               const IconComponent = pkg.icon;
               return (
@@ -174,6 +156,7 @@ export default function Packages() {
                     </div>
 
                     <motion.button
+                      onClick={() => handleBookPackage(pkg)}
                       className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
@@ -189,6 +172,16 @@ export default function Packages() {
           </div>
         </div>
       </section>
+
+      {/* Include Testimonials */}
+      <TestimonialsSection />
+
+      {/* Booking Modal */}
+      <BookingModal 
+        isOpen={showBookingModal}
+        onClose={() => setShowBookingModal(false)}
+        room={selectedPackage ? packages.find(p => p.id === selectedPackage) : undefined}
+      />
     </div>
   );
 }

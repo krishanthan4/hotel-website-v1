@@ -9,24 +9,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Azure Shores - Luxury Beachside Resort",
+  title: "Azure Bay Resort - Luxury Beachside Hotel",
   description:
-    "Experience unparalleled luxury at Azure Shores, the worlds most beautiful beachside resort. Book your dream vacation today.",
+    "Experience paradise at our luxury beachside resort with world-class amenities, stunning ocean views, and unforgettable experiences.",
   keywords:
-    "luxury hotel, beachside resort, vacation, spa, ocean view, paradise",
-  authors: [{ name: "Azure Shores Resort" }],
-  openGraph: {
-    title: "Azure Shores - Luxury Beachside Resort",
-    description: "Experience unparalleled luxury at Azure Shores",
-    images: ["/og-image.jpg"],
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Azure Shores - Luxury Beachside Resort",
-    description: "Experience unparalleled luxury at Azure Shores",
-    images: ["/twitter-image.jpg"],
-  },
+    "luxury hotel, beachside resort, ocean view, spa, fine dining, vacation",
 };
 
 export default function RootLayout({
@@ -45,6 +32,8 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Azure Shores" />
+            <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
       </head>
       <body className={`${inter.className} antialiased font-sans`}>
         <div className="relative min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-black">
