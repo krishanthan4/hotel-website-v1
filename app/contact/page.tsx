@@ -1,9 +1,10 @@
 'use client';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import Header from '../../components/Layout/Header';
 import Footer from '../../components/Layout/Footer';
-import Navigation from '../../components/Navigation';
+import { addContactMessage } from '../../lib/storage';
 import { MapPinIcon, PhoneIcon, EnvelopeIcon, ClockIcon } from '@heroicons/react/24/outline';
 
 export default function Contact() {
@@ -19,14 +20,37 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!formData.name || !formData.email || !formData.message) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
     setIsSubmitting(true);
     
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    alert('Thank you for contacting us! We will get back to you soon.');
-    setFormData({ name: '', email: '', phone: '', message: '', service: 'general' });
-    setIsSubmitting(false);
+    try {
+      // Simulate email sending delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Store the message
+      const message = addContactMessage(formData);
+      
+      // Simulate sending email (in real app, this would be an API call)
+      console.log('Sending email to:', formData.email);
+      console.log('Message stored with ID:', message.id);
+      
+      toast.success('Message sent successfully! We will get back to you within 24 hours.');
+      toast.info(`Reference ID: ${message.id}`, {
+        duration: 5000,
+      });
+      
+      // Reset form
+      setFormData({ name: '', email: '', phone: '', message: '', service: 'general' });
+    } catch (error) {
+      toast.error('Failed to send message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -180,8 +204,8 @@ export default function Contact() {
                   type="submit"
                   disabled={isSubmitting}
                   className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                  whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
                 >
                   {isSubmitting ? 'Sending...' : 'Send Message'}
                 </motion.button>

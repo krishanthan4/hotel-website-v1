@@ -1,6 +1,8 @@
 'use client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { addBooking } from '../lib/storage';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -14,17 +16,74 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
     checkIn: '',
     checkOut: '',
     guests: 1,
+    rooms: 1,
     name: '',
     email: '',
     phone: '',
     specialRequests: ''
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle booking submission
-    console.log('Booking submitted:', bookingData);
-    onClose();
+    
+    if (step === 1) {
+      if (!bookingData.checkIn || !bookingData.checkOut) {
+        toast.error('Please select check-in and check-out dates');
+        return;
+      }
+      const checkIn = new Date(bookingData.checkIn);
+      const checkOut = new Date(bookingData.checkOut);
+      if (checkOut <= checkIn) {
+        toast.error('Check-out date must be after check-in date');
+        return;
+      }
+      setStep(2);
+      return;
+    }
+
+    if (!bookingData.name || !bookingData.email) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      const booking = addBooking({
+        type: 'room',
+        name: room?.name || 'Selected Room',
+        checkIn: bookingData.checkIn,
+        checkOut: bookingData.checkOut,
+        guests: bookingData.guests,
+        rooms: bookingData.rooms,
+        price: room?.price || '$450',
+        specialRequests: bookingData.specialRequests,
+        guestInfo: {
+          name: bookingData.name,
+          email: bookingData.email,
+          phone: bookingData.phone,
+        }
+      });
+
+      toast.success('Booking confirmed! Confirmation details sent to your email.');
+      toast.info(`Booking ID: ${booking.id}`, {
+        duration: 5000,
+      });
+
+      // Reset form
+      setBookingData({
+        checkIn: '',
+        checkOut: '',
+        guests: 1,
+        rooms: 1,
+        name: '',
+        email: '',
+        phone: '',
+        specialRequests: ''
+      });
+      setStep(1);
+      onClose();
+    } catch (error) {
+      toast.error('Failed to process booking. Please try again.');
+    }
   };
 
   return (
@@ -83,7 +142,8 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                         type="date"
                         value={bookingData.checkIn}
                         onChange={(e) => setBookingData({...bookingData, checkIn: e.target.value})}
-                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
+                        min={new Date().toISOString().split('T')[0]}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
                         required
                       />
                     </div>
@@ -93,23 +153,38 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                         type="date"
                         value={bookingData.checkOut}
                         onChange={(e) => setBookingData({...bookingData, checkOut: e.target.value})}
-                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
+                        min={bookingData.checkIn || new Date().toISOString().split('T')[0]}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
                         required
                       />
                     </div>
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-medium mb-2">Number of Guests</label>
-                    <select
-                      value={bookingData.guests}
-                      onChange={(e) => setBookingData({...bookingData, guests: parseInt(e.target.value)})}
-                      className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
-                    >
-                      {[1,2,3,4,5,6].map(num => (
-                        <option key={num} value={num}>{num} Guest{num > 1 ? 's' : ''}</option>
-                      ))}
-                    </select>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Number of Guests</label>
+                      <select
+                        value={bookingData.guests}
+                        onChange={(e) => setBookingData({...bookingData, guests: parseInt(e.target.value)})}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
+                      >
+                        {[1,2,3,4,5,6].map(num => (
+                          <option key={num} value={num}>{num} Guest{num > 1 ? 's' : ''}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Number of Rooms</label>
+                      <select
+                        value={bookingData.rooms}
+                        onChange={(e) => setBookingData({...bookingData, rooms: parseInt(e.target.value)})}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
+                      >
+                        {[1,2,3,4].map(num => (
+                          <option key={num} value={num}>{num} Room{num > 1 ? 's' : ''}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -123,24 +198,24 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                   <h3 className="text-xl font-semibold mb-4">Guest Information</h3>
                   
                   <div>
-                    <label className="block text-sm font-medium mb-2">Full Name</label>
+                    <label className="block text-sm font-medium mb-2">Full Name *</label>
                     <input
                       type="text"
                       value={bookingData.name}
                       onChange={(e) => setBookingData({...bookingData, name: e.target.value})}
-                      className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
+                      className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
                       required
                     />
                   </div>
                   
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium mb-2">Email</label>
+                      <label className="block text-sm font-medium mb-2">Email *</label>
                       <input
                         type="email"
                         value={bookingData.email}
                         onChange={(e) => setBookingData({...bookingData, email: e.target.value})}
-                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
                         required
                       />
                     </div>
@@ -150,8 +225,7 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                         type="tel"
                         value={bookingData.phone}
                         onChange={(e) => setBookingData({...bookingData, phone: e.target.value})}
-                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400"
-                        required
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 text-white"
                       />
                     </div>
                   </div>
@@ -162,7 +236,7 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                       value={bookingData.specialRequests}
                       onChange={(e) => setBookingData({...bookingData, specialRequests: e.target.value})}
                       rows={3}
-                      className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 resize-none"
+                      className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-cyan-400 resize-none text-white"
                       placeholder="Any special requests or preferences..."
                     />
                   </div>
@@ -182,26 +256,14 @@ export default function BookingModal({ isOpen, onClose, room }: BookingModalProp
                   </motion.button>
                 )}
                 
-                {step < 2 ? (
-                  <motion.button
-                    type="button"
-                    onClick={() => setStep(step + 1)}
-                    className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold ml-auto"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    Next
-                  </motion.button>
-                ) : (
-                  <motion.button
-                    type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold ml-auto"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    Complete Booking
-                  </motion.button>
-                )}
+                <motion.button
+                  type="submit"
+                  className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-semibold ml-auto"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  {step === 1 ? 'Next' : 'Complete Booking'}
+                </motion.button>
               </div>
             </form>
           </motion.div>

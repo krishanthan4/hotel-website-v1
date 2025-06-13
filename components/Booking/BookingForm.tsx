@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { CalendarDaysIcon, UserGroupIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { toast } from 'sonner';
 
 export default function BookingForm() {
   const [formData, setFormData] = useState({
@@ -11,11 +13,38 @@ export default function BookingForm() {
     guests: '2',
     rooms: '1'
   });
+  const router = useRouter();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle booking logic
-    console.log('Booking data:', formData);
+    
+    if (!formData.checkIn || !formData.checkOut) {
+      toast.error('Please select check-in and check-out dates');
+      return;
+    }
+
+    const checkIn = new Date(formData.checkIn);
+    const checkOut = new Date(formData.checkOut);
+    
+    if (checkOut <= checkIn) {
+      toast.error('Check-out date must be after check-in date');
+      return;
+    }
+
+    // Store search preferences
+    localStorage.setItem('room-search-preferences', JSON.stringify(formData));
+    
+    toast.success('Searching available rooms...');
+    
+    // Navigate to rooms page with search parameters
+    const searchParams = new URLSearchParams({
+      checkIn: formData.checkIn,
+      checkOut: formData.checkOut,
+      guests: formData.guests,
+      rooms: formData.rooms
+    });
+    
+    router.push(`/rooms?${searchParams.toString()}`);
   };
 
   return (
@@ -36,7 +65,9 @@ export default function BookingForm() {
               type="date"
               value={formData.checkIn}
               onChange={(e) => setFormData({ ...formData, checkIn: e.target.value })}
+              min={new Date().toISOString().split('T')[0]}
               className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
             />
           </div>
         </div>
@@ -52,7 +83,9 @@ export default function BookingForm() {
               type="date"
               value={formData.checkOut}
               onChange={(e) => setFormData({ ...formData, checkOut: e.target.value })}
+              min={formData.checkIn || new Date().toISOString().split('T')[0]}
               className="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
             />
           </div>
         </div>

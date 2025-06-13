@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const inter = Inter({
@@ -32,12 +33,12 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Azure Shores" />
-            <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
       </head>
       <body className={`${inter.className} antialiased font-sans`}>
         <div className="relative min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-black">
           {children}
+          <Toaster position="top-right" richColors />
         </div>
         <script
           dangerouslySetInnerHTML={{
